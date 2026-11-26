@@ -9,7 +9,7 @@
 class SoundScreen : public Screen
 {
 private:
-    Sound *sound;
+    Sound *sound = nullptr;
     SoundBuffer buffer;
 
 public:
@@ -23,9 +23,12 @@ public:
 
             if(!buffer.loadFromFile(getResourcePath() + "test.wav"))
                 std::cout << "Fail to load sound" << std::endl;
-            sound = new Sound(buffer);
-            sound->setVolume(GlobalObjects::settings->isMute ? 0.f : 100.f);
-            sound->play();
+            else
+            {
+                sound = new Sound(buffer);
+                sound->setVolume(GlobalObjects::settings->isMute ? 0.f : 100.f);
+                sound->play();
+            }
         }
     }
     ~SoundScreen() override
@@ -33,7 +36,10 @@ public:
         try
         {
             if (sound != nullptr)
+            {
                 delete sound;
+                sound = nullptr;
+            }
         }
         catch (const std::exception &e)
         {
@@ -45,9 +51,19 @@ public:
     {
         try
         {
-            if (sound != nullptr && sound->getStatus() == Sound::Status::Stopped)
+            if (sound != nullptr)
             {
-                sound->play();
+                if (sound->getStatus() == Sound::Status::Stopped)
+                {
+                    // Звук закончился, удаляем экран
+                   // GlobalObjects::screenManager->removeScreen(static_cast<int>(ScreenId::SOUND));
+                   sound->play();
+                }
+            }
+            else
+            {
+                // Звук не загрузился, удаляем экран
+                GlobalObjects::screenManager->removeScreen(static_cast<int>(ScreenId::SOUND));
             }
         }
         catch (const std::exception &e)
@@ -58,6 +74,11 @@ public:
 
     void onEnter() override
     {
+        std::cout << "Enter Sound screeen" << std::endl;
+    }
+    void onEntered() override
+    {
+        std::cout << "Entered Sound screeen" << std::endl;
     }
     void onExit() override
     {

@@ -6,6 +6,7 @@
 #include <iostream>
 #include "../consts.h"
 #include "../utils/utils.h"
+#include "../Levels/LevelSelectScreen.h"
 
 class MainMenuScreen : public Screen {
 private:
@@ -27,15 +28,30 @@ public:
         }
         
         // Настройка пунктов меню
-        menu.addItem("Start Game", []() {
+        menu.addItem("Начать игру", [this]() {
             std::cout << "Starting game..." << std::endl;
-            GlobalObjects::screenManager->removeScreen((int)ScreenId::MAIN_MENU);
-            GlobalObjects::screenManager->removeScreen((int)ScreenId::GAME);
+            // Set level 1 as current level
+            auto allLevels = LevelManager::getAllLevels();
+            for (auto level : allLevels) {
+                if (level->id == 1) {
+                    LevelManager::setCurrentLevel(level);
+                    break;
+                }
+            }
+            // Create GameScreen first, then remove MainMenuScreen
             GlobalObjects::screenManager->pushScreen(new GameScreen);
+            // Remove MainMenuScreen after GameScreen is fully created
+            GlobalObjects::screenManager->removeScreen((int)ScreenId::MAIN_MENU);
 
         });
         
-        menu.addItem("Settings", []() {
+        menu.addItem("Уровни", []() {
+            std::cout << "Opening levels..." << std::endl;
+            GlobalObjects::screenManager->removeScreen((int)ScreenId::MAIN_MENU);
+            GlobalObjects::screenManager->pushScreen(new LevelSelectScreen);
+        });
+        
+        menu.addItem("Настройки", []() {
             std::cout << "Opening settings..." << std::endl;
             // Здесь логика настроек
             GlobalObjects::settings->resolution.x = 1000;

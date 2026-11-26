@@ -16,26 +16,23 @@ using namespace std;
 class ObjectController
 {
 public:
-    ObjectController(int x, int y) : sprite(texture)
+    ObjectController(int x, int y)
     {
         this->x = x;
         this->y = y;
         this->rect = IntRect(Vector2i(x, y), Vector2i(width, height));
-        if (!isTextureLoaded)
-        {
-         //   isTextureLoaded = texture.loadFromFile(getResourcePath() + "877.jpg");
-        }
         
         this->color = Color::Blue;
-        this->sprite = Sprite(texture);
-        this->sprite.setColor(this->color);
-        sprite.setTextureRect(rect);
-        this->sprite.setPosition(Vector2f(x, y));
+        // Use a colored rectangle instead of sprite
+        this->shape.setSize(Vector2f(width, height));
+        this->shape.setPosition(Vector2f(x, y));
+        this->shape.setFillColor(this->color);
     }
     int checkCollision(Sprite *, int xPadding, int yPadding, int ySpeed, int xSpeed);
-    Sprite drawObject();
+    RectangleShape drawObject();
     int check = 0;
     Color color;
+    RectangleShape shape;
     static void wall(int startX, int startY, int length, bool isVertical, std::vector<ObjectController> &items)
     {
 
@@ -67,9 +64,6 @@ public:
 private:
     IntRect rect;
     int x, y, width = 10 * scale, height = 10 * scale;
-    static Texture texture;
-    static bool isTextureLoaded;
-    Sprite sprite;
 };
 
 #endif

@@ -15,6 +15,12 @@ Camera::Camera(sf::RenderWindow &window, float worldWidth, float worldHeight)
 void Camera::update(float deltaTime, const sf::Vector2f &targetPosition,
                     const sf::Vector2f &targetVelocity)
 {
+    // Защита от невалидных данных
+    if (std::isnan(targetPosition.x) || std::isnan(targetPosition.y) ||
+        std::isinf(targetPosition.x) || std::isinf(targetPosition.y))
+    {
+        return;
+    }
     // 1. Вычисляем look-ahead смещение на основе скорости
     sf::Vector2f desiredLookAhead = targetVelocity * m_lookAheadFactor;
 
@@ -102,8 +108,10 @@ void Camera::update(float deltaTime, const sf::Vector2f &targetPosition,
 
     // 3. Применяем мягкие границы (как в Hades)
     sf::Vector2u windowSize = m_window.getSize();
-    float halfWidth = m_view.getSize().x / 2.f / m_currentZoom;
-    float halfHeight = m_view.getSize().y / 2.f / m_currentZoom;
+    // m_view.getSize() уже учитывает зум (из m_view.setSize(... / m_currentZoom)),
+    // поэтому не делим ещё раз на m_currentZoom
+    float halfWidth = m_view.getSize().x / 2.f;
+    float halfHeight = m_view.getSize().y / 2.f;
 
     // Вычисляем допустимые границы с учетом мягкой зоны
     float minX = m_softBounds.position.x - m_boundarySoftness + halfWidth;
@@ -136,7 +144,11 @@ void Camera::update(float deltaTime, const sf::Vector2f &targetPosition,
 
     // 4. Плавное следование
     float smoothFactor = 1.f - std::exp(-m_followSpeed * deltaTime);
-    m_currentPosition += (m_targetPosition - m_currentPosition); //* smoothFactor;
+  //  std::cout << "SizeX: " << m_view.getSize().y << std::endl;
+  //  std::cout << "CurrentPosX: " << m_currentPosition.y << std::endl;
+   // std::cout << "DeadzoneX: " << m_deadZoneSize.y << std::endl;
+   //  if(m_view.getSize().x > (m_currentPosition.x + m_deadZoneSize.x) && m_view.getSize().y > (m_currentPosition.y + m_deadZoneSize.y))
+    m_currentPosition += (m_targetPosition - m_currentPosition);//* smoothFactor;
 
     // 5. Обработка тряски
     if (m_shakeTimer > 0.f)
@@ -168,7 +180,7 @@ void Camera::update(float deltaTime, const sf::Vector2f &targetPosition,
     }
 
     // 7. Применяем все к виду
-    m_view.setCenter(m_currentPosition + m_shakeOffset);
+   m_view.setCenter(m_currentPosition + m_shakeOffset);
     m_view.setSize(sf::Vector2f(windowSize.x, windowSize.y) / m_currentZoom);
 }
 

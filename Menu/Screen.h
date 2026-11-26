@@ -12,9 +12,9 @@ class Screen
 {
 public:
     virtual ~Screen() { std::cout << "SCREEN ~~~~~" << std::endl; };
-    virtual void handleInput(const sf::Event &event, sf::RenderWindow &window) = 0;
-    virtual void update(sf::Time deltaTime) = 0;
-    virtual void draw(sf::RenderWindow &window) = 0;
+    virtual void handleInput(const sf::Event &event, sf::RenderWindow &window) {};
+    virtual void update(sf::Time deltaTime) {};
+    virtual void draw(sf::RenderWindow &window) {};
     virtual void onEnter() {}
     virtual void onEntered() {}
     virtual void onExit() {}
@@ -28,30 +28,69 @@ class ScreenManager
 {
 private:
     std::vector<Screen *> screens;
+    std::vector<Screen *> toRemove;
+    std::vector<Screen *> toPush;
+
+    void flushRemovals()
+    {
+        for (Screen *s : toRemove)
+        {
+            std::erase_if(screens, [s](const Screen *sc)
+                              { return sc->id == s->id; });
+        }
+        for (Screen *s : toRemove)
+        {
+            if (s)
+            {
+                s->onExit();
+                delete s;
+            }
+        }
+        
+        toRemove.clear();
+    }
+    void flushPush()
+    {
+        for (Screen *s : toPush)
+        {
+            if (findScreenById(s->id) != nullptr)
+        {
+            continue;
+        }
+            s->onEnter();
+            screens.push_back(std::move(s));
+            this->screens.back()->onEntered();
+        }
+        
+        toPush.clear();
+    }
 
 public:
     void pushScreen(Screen *screen)
     {
-        std::cout << "PUSH_SCREEN" << std::endl;
+        std::cout << "PUSH_SCREEN: " << screen->id << std::endl;
         int id = screen->id;
         if (findScreenById(id) != nullptr)
-            return;
-        if (!screens.empty())
         {
-            // screens.back()->onExit();
-
-            // screens.top()->onExit();
+           // delete screen;
+          //  return;
         }
 
-        screen->onEnter();
-        screens.push_back(std::move(screen));
-        this->screens.back()->onEntered();
+        //screen->onEnter();
+      //  screens.push_back(std::move(screen));
+      //  this->screens.back()->onEntered();
+      toPush.push_back(std::move(screen));
+       /* for (Screen *s : screens)
+        {
+         std::cout << "SCREEN: " << s->id << std::endl;
+        }*/
     }
 
     int currentScreenType()
     {
         if (!screens.empty())
             return screens.back()->screenType;
+        return -1;
     }
 
     int currentScreenId()
@@ -63,65 +102,143 @@ public:
 
     Screen *findScreenById(int id)
     {
-        if (!screens.empty())
+        for (Screen *s : screens)
         {
-
-            auto resultScreen = std::find_if(screens.begin(), screens.end(), [id](Screen *s)
-                                             { return s->id == id; });
-            if (screens.end() != resultScreen)
-                return resultScreen[0];
+            if (s && s->id == id)
+                return s;
         }
         return nullptr;
     }
 
     void removeScreen(int id)
     {
-        if (!screens.empty())
+        Screen *target = findScreenById(id);
+        if (target)
         {
-            // screens.at(0)->onExit();
-            auto tmpScreen = std::find_if(screens.begin(), screens.end(), [id](Screen *s)
-                                          { return s->id == id; });
-            if (tmpScreen[0])
-            {
-                tmpScreen[0]->onExit();
-
-                std::erase_if(screens, [id](const Screen *s)
+             toRemove.push_back(std::move(target));
+            std::cout << "Remove screen: " << target->id <<std::endl;
+          //  screens.remove(target);
+         /* std::erase_if(screens, [id](const Screen *s)
                               { return s->id == id; });
-            }
+
+                              target->onExit();
+            delete target;*/
+            
+            std::cout << "Removed screen" << target->id <<std::endl;
+            
         }
     }
 
     void handleInput(const sf::Event &event, sf::RenderWindow &window)
     {
-        if (!screens.empty())
+     //   std::cout << "SCREEN HANDLE " << std::endl;
+        if (screens.empty())
+            return;
+        int length = screens.size();
+//if(event.getIf<sf::Event::KeyPressed>() != nullptr)
+       // std::cout << "SCREEN HANDLE 3" << (int)(event.getIf<sf::Event::KeyPressed>()->code) << std::endl;
+        for (int i = 0; i < length; i++)
         {
-            std::for_each(screens.begin(), screens.end(), [event, &window](Screen *s)
-                          { s->handleInput(event, window); });
+            if ( screens[i] && screens[i]->isWindowActive)
+            {
+                screens[i]->handleInput(event, window);
+            }
         }
+
+      /*  for (auto *s : screens)
+        {
+            if (s && !s->isWindowActive)
+            {
+                //s->handleInput(event, window);
+            }
+        }*/
+     //   flushRemovals();
     }
 
     void update(sf::Time deltaTime)
     {
-        if (!screens.empty())
+//std::cout << "SCREEN UPDATE " << std::endl;
+        if (screens.empty())
+            return;
+        int length = screens.size();
+        for (int i = 0; i < length; i++)
         {
-            std::for_each(screens.begin(), screens.end(), [&deltaTime](Screen *s)
-                          { s->update(deltaTime); });
-            // screens.back()->update(deltaTime);
+            if ( screens[i] && screens[i]->isWindowActive)
+            {
+                screens[i]->update(deltaTime);
+            }
         }
+/*
+        for (auto *s : screens)
+        {
+            if (s && s->isWindowActive)
+            {
+                s->update(deltaTime);
+            }
+        }*/
+      /*  for (auto *s : screens)
+        {
+            if (s && !s->isWindowActive)
+            {
+              //  s->update(deltaTime);
+            }
+        }*/
+
+      //  flushRemovals();
     }
 
     void draw(sf::RenderWindow &window)
     {
-        if (!screens.empty())
+      //  std::cout << "SCREEN DRAW " << std::endl;
+        if (screens.empty())
+            return;
+
+        int length = screens.size();
+        for (int i = 0; i < length; i++)
         {
-            std::for_each(screens.begin(), screens.end(), [&window](Screen *s)
-                          { s->draw(window); });
-            //  screens.back()->draw(window);
+            if ( screens[i] && screens[i]->isWindowActive)
+            {
+                screens[i]->draw(window);
+            }
         }
+/*
+        for (auto *s : screens)
+        {
+            if (s && !s->isWindowActive)
+            {
+               // s->draw(window);
+            }
+        }
+
+        window.setView(window.getDefaultView());
+
+        for (auto *s : screens)
+        {
+            if (s && s->isWindowActive)
+            {
+                s->draw(window);
+            }
+        }
+        flushRemovals();*/
     }
 
     bool isEmpty() const
     {
         return screens.empty();
+    }
+
+    void prepareScreens()
+    {
+        flushRemovals();
+        flushPush();
+    }
+
+    ~ScreenManager()
+    {
+        std::cout << "Delete ScreenManager" << std::endl;
+        for (Screen *s : screens)
+            delete s;
+        screens.clear();
+       // toRemove.clear();
     }
 };

@@ -56,4 +56,6 @@ private:
 
     void initStats();
     sf::Color getColorForType();
+    void updateHealing(float deltaTime);
+    bool isBoss() const { return type == EnemyType::BOSS; }
 };

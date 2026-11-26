@@ -1,14 +1,10 @@
 #include "EnemySpawner.h"
 #include <random>
 #include <cmath>
-
-#if defined(__APPLE__)
-#include <oneapi/dpl/execution>
-#include <oneapi/dpl/algorithm>
-#else
 #include <algorithm>
-#include <execution>
-#endif
+
+// Определяем static texture для врагов
+static sf::Texture g_enemyTexturePlaceholder;
 
 
 EnemySpawner::EnemySpawner(sf::Texture &enemyTexture)
@@ -26,19 +22,26 @@ void EnemySpawner::update(float deltaTime, const sf::Sprite &playerSprite)
     }
 
     // Обновление всех врагов
-   /* for (auto &enemy : enemies)
+    for (auto &enemy : enemies)
     {
-       enemy->update(deltaTime, playerSprite);
-    }*/
-    std::for_each(std::execution::par, enemies.begin(), enemies.end(), [&deltaTime, &playerSprite](auto &enemy) {
-        enemy->update(deltaTime, playerSprite); // Executed in parallel across available cores
-    });
+        enemy->update(deltaTime, playerSprite);
+    }
 
     // Удаление мертвых врагов
-    enemies.erase(std::remove_if(enemies.begin(), enemies.end(),
-                                 [](const std::unique_ptr<Enemy> &enemy)
-                                 { return !enemy->isExists; }),
-                  enemies.end());
+    auto newEnd = std::remove_if(enemies.begin(), enemies.end(),
+                                 [this](Enemy *enemy)
+                                 {
+                                     if (!enemy->isExists) {
+                                         // Вызываем callback для генерации лута
+                                         if (onEnemyDeath) {
+                                             onEnemyDeath(enemy->getPosition(), enemy->getType());
+                                         }
+                                         delete enemy;
+                                         return true;
+                                     }
+                                     return false;
+                                 });
+    enemies.erase(newEnd, enemies.end());
 }
 
 void EnemySpawner::draw(sf::RenderWindow &window)
@@ -52,7 +55,7 @@ void EnemySpawner::draw(sf::RenderWindow &window)
 void EnemySpawner::spawnEnemy(EnemyType type, const sf::Vector2f &playerPos)
 {
     sf::Vector2f spawnPos = getSpawnPosition(playerPos);
-    enemies.push_back(std::make_unique<Enemy>(type, spawnPos, enemyTexture));
+    enemies.push_back(new Enemy(type, spawnPos, enemyTexture));
 }
 
 sf::Vector2f EnemySpawner::getSpawnPosition(const sf::Vector2f &playerPos)
@@ -72,9 +75,9 @@ sf::Vector2f EnemySpawner::getSpawnPosition(const sf::Vector2f &playerPos)
 
 EnemyType EnemySpawner::getRandomEnemyType()
 {
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<int> dist(0, 3);
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> dist(0, 5);
 
     switch (dist(gen))
     {
@@ -86,6 +89,10 @@ EnemyType EnemySpawner::getRandomEnemyType()
         return EnemyType::TANK;
     case 3:
         return EnemyType::RANGED;
+    case 4:
+        return EnemyType::HEALER;
+    case 5:
+        return EnemyType::BOSS;
     default:
         return EnemyType::BASIC;
     }

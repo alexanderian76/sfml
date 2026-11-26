@@ -40,9 +40,12 @@ public:
                 std::cout << "Fail to load " << "02_run/run_" + to_string(i + 1) + ".png" << std::endl;
         }
 
-        sprite = new Sprite(texturesIdle[0]);
-
-        sprite->setOrigin({sprite->getLocalBounds().size.x / 2, sprite->getLocalBounds().size.y / 2});
+        if (texturesIdle[0].getSize().x > 0 && texturesIdle[0].getSize().y > 0) {
+            sprite = new Sprite(texturesIdle[0]);
+            sprite->setOrigin({sprite->getLocalBounds().size.x / 2, sprite->getLocalBounds().size.y / 2});
+        } else {
+            std::cerr << "ERROR: Failed to load idle texture!" << std::endl;
+        }
 
         cout << "texturesRun[1].getSize().x" << endl;
         cout << texturesRun[1].getSize().x << endl;

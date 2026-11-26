@@ -8,7 +8,11 @@ enum class ScreenId {
     CUTSCENE,
     GAME,
     SOUND,
-    LOOT
+    LOOT,
+    INVENTORY,
+    LEVEL_SELECT,
+    LEVEL_COMPLETE,
+    LEVEL_TRANSITION
 };
 
 enum class EnemyType
@@ -16,7 +20,23 @@ enum class EnemyType
     BASIC,
     FAST,
     TANK,
-    RANGED
+    RANGED,
+    HEALER,
+    BOSS
+};
+
+enum class LevelTheme {
+    FOREST,
+    CAVE,
+    DESERT,
+    CASTLE,
+    BOSS
+};
+
+enum class LevelState {
+    PLAYING,
+    COMPLETED,
+    FAILED
 };
 
 const float scale = 1.5;

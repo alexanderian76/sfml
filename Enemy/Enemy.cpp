@@ -53,6 +53,18 @@ void Enemy::initStats()
         damage = 20;
         attackCooldown = 1.2f;
         break;
+    case EnemyType::HEALER:
+        health = 120;
+        speed = 100;
+        damage = 10;
+        attackCooldown = 2.0f;
+        break;
+    case EnemyType::BOSS:
+        health = 1000;
+        speed = 60;
+        damage = 50;
+        attackCooldown = 0.8f;
+        break;
     }
 }
 
@@ -65,9 +77,13 @@ sf::Color Enemy::getColorForType()
     case EnemyType::FAST:
         return sf::Color::Yellow;
     case EnemyType::TANK:
-        return sf::Color(139, 0, 0); // Dark red
+        return sf::Color(139, 0, 0);
     case EnemyType::RANGED:
         return sf::Color(255, 100, 100);
+    case EnemyType::HEALER:
+        return sf::Color(100, 255, 100);
+    case EnemyType::BOSS:
+        return sf::Color(180, 0, 200);
     default:
         return sf::Color::White;
     }
@@ -222,6 +238,19 @@ void Enemy::setColor(const sf::Color &color)
     sprite->setColor(color);
 }
 
+void Enemy::updateHealing(float deltaTime)
+{
+    if (type == EnemyType::HEALER && isAlive())
+    {
+        // Healer heals nearby enemies
+        if (GlobalObjects::screenManager->findScreenById(static_cast<int>(ScreenId::GAME)) != nullptr)
+        {
+            // Simple heal over time
+            health = std::min(health + 5.f * deltaTime, getMaxHealth());
+        }
+    }
+}
+
 float Enemy::getMaxHealth() const
 {
     switch (type)
@@ -234,6 +263,10 @@ float Enemy::getMaxHealth() const
         return 300;
     case EnemyType::RANGED:
         return 80;
+    case EnemyType::HEALER:
+        return 120;
+    case EnemyType::BOSS:
+        return 1000;
     default:
         return 100;
     }

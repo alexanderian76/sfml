@@ -80,6 +80,6 @@ private:
     // Dead zone (зона нечувствительности)
     sf::Vector2f m_deadZoneSize = sf::Vector2f(300.f, 200.f); // Размер зоны
     sf::Vector2f m_deadZoneOffset = sf::Vector2f(0.f, -30.f); // Смещение (в Hades чуть ниже центра)
-    bool m_useSoftDeadZone = true;                            // Мягкая или жесткая зона
+    bool m_useSoftDeadZone = false;                            // Мягкая или жесткая зона
     float m_deadZoneSoftness = 0.5f;                          // Мягкость перехода
 };

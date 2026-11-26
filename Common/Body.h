@@ -11,7 +11,7 @@ class Body
 private:
 public:
     IntRect rect;
-    Sprite *sprite;
+    Sprite *sprite = nullptr;
     virtual void draw(Clock, RenderWindow &) {};
     virtual void setMotion(int) {};
     virtual int getMotion() { return 0; };

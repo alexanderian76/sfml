@@ -19,7 +19,7 @@ public:
     MenuItem(const std::string& textStr, const sf::Font& font, 
              unsigned int fontSize, sf::Color normalCol, 
              sf::Color selectedCol)
-        : text(font, textStr, fontSize),  // SFML 3: конструктор требует font и строку
+        : text(font, sf::String::fromUtf8(textStr.begin(), textStr.end()), fontSize),
           isSelected(false),
           normalColor(normalCol),
           selectedColor(selectedCol) {

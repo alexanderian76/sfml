@@ -1,8 +1,8 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
-#include <memory>
 #include "Enemy.h"
+#include <functional>
 
 class EnemySpawner {
 public:
@@ -12,14 +12,24 @@ public:
     void draw(sf::RenderWindow& window);
     void spawnEnemy(EnemyType type, const sf::Vector2f& playerPos);
     
-    std::vector<std::unique_ptr<Enemy>>& getEnemies() { return enemies; }
+    std::vector<Enemy*>& getEnemies() { return enemies; }
     
     void setSpawnRate(float rate) { spawnRate = rate; }
     void setMaxEnemies(int max) { maxEnemies = max; }
+    
+    // Callback для генерации лута при смерти врага
+    std::function<void(const sf::Vector2f&, EnemyType)> onEnemyDeath;
+    
+    ~EnemySpawner() {
+        for (auto *enemy : enemies) {
+            delete enemy;
+        }
+        enemies.clear();
+    }
 
 private:
     sf::Texture& enemyTexture;
-    std::vector<std::unique_ptr<Enemy>> enemies;
+    std::vector<Enemy*> enemies;
     float spawnTimer;
     float spawnRate;
     int maxEnemies;
